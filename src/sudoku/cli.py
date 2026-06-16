@@ -20,7 +20,7 @@ from typing import Annotated
 import typer
 
 from .services.game_loop import GameLoop
-from .services.get_sudoku import get_new_puzzle
+from .services.get_sudoku import download_puzzle
 
 CFG_DIR = "/home/jvh/.local/share/sudoku"
 
@@ -39,9 +39,9 @@ def load_config_last_used() -> tuple[str, str]:
     return puzzle_path, level
 
 
-def load_config_new(date: str, level: str) -> str:
+def load_config_new(source: str, date: str, level: str) -> str:
     "Load the config for a new sudoku puzzle (in archive)"
-    puzzle_path = os.path.join(CFG_DIR, f"nytimes-{date}-sudoku.json")
+    puzzle_path = os.path.join(CFG_DIR, f"{source}-{date}-{level}.json")
 
     # save this sudoku puzzle as the current puzzle (for next re-open)
     file_path = os.path.join(CFG_DIR, "current-sudoku-puzzle.cfg")
@@ -54,8 +54,9 @@ def load_config_new(date: str, level: str) -> str:
 app = typer.Typer()
 
 
+SOURCE_TYPE = Annotated[str, typer.Argument(help="Name of sudoku source: `nytimes` | `websudoku`")]
 DATE_TYPE = Annotated[str, typer.Argument(help="Date of sudoku puzzle as used in filename: `yyyymmdd`")]
-LEVEL_TYPE = Annotated[str, typer.Argument(help="Level of difficulty: `easy, medium, hard`")]
+LEVEL_TYPE = Annotated[str, typer.Argument(help="Level of difficulty: `easy, medium, hard, evil`")]
 
 
 @app.command("open")
@@ -69,25 +70,21 @@ def open_last_used_puzzle() -> None:
 
 @app.command("open-new")
 def open_other_puzzle(
+    source: SOURCE_TYPE,
     date: DATE_TYPE,
     level: LEVEL_TYPE,
 ) -> None:
     "Open one of the sudoku puzzles stored on disk"
-    puzzle_path = load_config_new(date, level)
+    puzzle_path = load_config_new(source, date, level)
 
     puzzle = GameLoop(puzzle_path, level)
     puzzle.run_main_loop()
 
 
-@app.command("get-new")
-def get_new_puzzle_and_play(level: LEVEL_TYPE) -> None:
-    # Download new sudoku and store in archive
-    date = get_new_puzzle()
-    # Open downloaded puzzle
-    puzzle_path = load_config_new(date, level)
-
-    puzzle = GameLoop(puzzle_path, level)
-    puzzle.run_main_loop()
+@app.command("get")
+def get_new_puzzle(source: SOURCE_TYPE, level: LEVEL_TYPE = "") -> None:
+    # Download new sudoku and store in archive:websudoku:websudoku
+    download_puzzle(source, level)
 
 
 if __name__ == "__main__":

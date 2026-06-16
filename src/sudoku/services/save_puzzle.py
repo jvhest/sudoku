@@ -16,7 +16,7 @@ def _play_to_string(grid: Grid) -> str:
     grid_str = ""
     for r in range(1, 10):
         for c in range(1, 10):
-            grid_str += str(grid[r, c].play_val)
+            grid_str += str(grid[r, c].value)
         grid_str += "/"
     return grid_str[:-1]
 

@@ -47,7 +47,7 @@ def _load_grid_start(data: str, grid: Grid) -> None:
 def _load_grid_play(data: str, grid: Grid) -> None:
     for row, data_row in enumerate(data.split("/")):
         for col, val in enumerate([int(s) for s in list(data_row)]):
-            grid[row + 1, col + 1].play_val = val
+            grid[row + 1, col + 1].value = val
 
 
 def _load_grid_solved(data: str, grid: Grid) -> None:
@@ -74,13 +74,14 @@ def setup_game(game_data: dict, level: str, grid: Grid) -> None:
 
     if "solution" not in data:
         # this is a new game and needs to be solved
+        # use pla data to solve and swap later to solved.
         if not Solver(grid).solve_sudoku():
             sys.exit()
         # copy play data to solved data
         for row in range(1, 10):
             for col in range(1, 10):
-                grid[row, col].solved_val = grid[row, col].play_val
-                grid[row, col].play_val = grid[row, col].start_val
+                grid[row, col].solved_val = grid[row, col].value
+                grid[row, col].value = grid[row, col].start_val
     else:
         # load saved solution & current game & markings
         _load_grid_play(data["current"], grid)

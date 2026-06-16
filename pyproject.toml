@@ -55,7 +55,7 @@ repository = "https://github.com/jvhest/sudoku.git"
 
 [project.scripts]
 sudoku = "sudoku.cli:app"
-get-sudoku = "sudoku.get_sudoku:main"
+# get-sudoku = "sudoku.get_sudoku:app"
 
 #########################
 # Tool config
